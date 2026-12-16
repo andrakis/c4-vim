@@ -5014,7 +5014,11 @@ mch_call_shell_fork(
     {
 	SIGSET_DECL(curset)
 	BLOCK_SIGNALS(&curset);
+# ifdef USE_VFORK
+	pid = vfork();
+# else
 	pid = fork();	// maybe we should use vfork()
+# endif
 	if (pid == -1)
 	{
 	    UNBLOCK_SIGNALS(&curset);
@@ -5042,6 +5046,42 @@ mch_call_shell_fork(
 		}
 	    }
 	}
+# ifdef USE_VFORK
+	else if (pid == 0)	// child
+	{
+	    // Where fork() copies all of Vim.  The memory is the parent's until
+	    // execvp(), so nothing here changes it: the files by system calls
+	    // alone, the signal handlers left to execvp(), and the environment
+	    // the one Vim has.
+	    UNBLOCK_SIGNALS(&curset);
+	    if (!show_shell_mess || (options & SHELL_EXPAND))
+	    {
+		int fd = open("/dev/null", O_RDWR | O_EXTRA, 0);
+
+		if (fd >= 0)
+		{
+		    dup2(fd, 0);
+		    dup2(fd, 1);
+		    dup2(fd, 2);
+		    if (fd > 2)
+			close(fd);
+		}
+	    }
+	    else if (options & (SHELL_READ|SHELL_WRITE))
+	    {
+		if (p_stmp)
+		    (void)setsid();
+		dup2(fd_toshell[0], 0);
+		dup2(fd_fromshell[1], 1);
+		close(fd_toshell[0]);
+		close(fd_toshell[1]);
+		close(fd_fromshell[0]);
+		close(fd_fromshell[1]);
+	    }
+	    execvp(argv[0], argv);
+	    _exit(EXEC_FAILED);	    // exec failed, return failure code
+	}
+# else
 	else if (pid == 0)	// child
 	{
 	    reset_signals();		// handle signals normally
@@ -5188,6 +5228,7 @@ mch_call_shell_fork(
 	    execvp(argv[0], argv);
 	    _exit(EXEC_FAILED);	    // exec failed, return failure code
 	}
+# endif // USE_VFORK
 	else			// parent
 	{
 	    /*
