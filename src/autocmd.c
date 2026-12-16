@@ -72,7 +72,14 @@ typedef struct AutoPat
     int		    buflocal_nr;	// !=0 for buffer-local AutoPat
     char	    allow_dirs;		// Pattern may match whole path
     char	    last;		// last pattern for apply_autocmds()
+    char	    plain;		// AUPAT_TAIL or AUPAT_END: matched without
+					// reg_prog, which is NULL until needed
 } AutoPat;
+
+// Most patterns are "*.ext" or "name" (filetype.vim has a thousand of them):
+// those need no regexp to match the tail of a file name.
+#define AUPAT_TAIL  1		// the tail is the pattern
+#define AUPAT_END   2		// the tail ends in what follows the pattern's "*"
 
 //
 // special cases:
@@ -1203,6 +1210,59 @@ au_get_grouparg(char_u **argp)
 }
 
 /*
+ * AUPAT_END or AUPAT_TAIL for a pattern that is only letters, digits and
+ * "._-", after a "*" or not.  0 for any other.
+ */
+    static int
+aupat_plain(char_u *pat, int patlen)
+{
+    int		i = 0;
+
+    while (i < patlen && pat[i] == '*')
+	++i;
+    if (i == patlen)
+	return 0;
+    for (int k = i; k < patlen; ++k)
+	if (!ASCII_ISALNUM(pat[k]) && pat[k] != '.' && pat[k] != '_'
+							     && pat[k] != '-')
+	    return 0;
+    return i > 0 ? AUPAT_END : AUPAT_TAIL;
+}
+
+/*
+ * Return TRUE if pattern "ap", not buffer-local, matches the file name.
+ */
+    static int
+aupat_match(AutoPat *ap, char_u *fname, char_u *sfname, char_u *tail)
+{
+    if (ap->plain && !p_fic)
+    {
+	char_u	*pat = ap->pat;
+	size_t	patlen, len;
+
+	if (ap->plain == AUPAT_TAIL)
+	    return STRCMP(tail, pat) == 0;
+	while (*pat == '*')
+	    ++pat;
+	patlen = STRLEN(pat);
+	len = STRLEN(tail);
+	return len >= patlen && STRCMP(tail + len - patlen, pat) == 0;
+    }
+    if (ap->reg_prog == NULL)
+    {
+	// 'fileignorecase' was set
+	char_u	*reg_pat = file_pat_to_reg_pat(ap->pat, NULL,
+							&ap->allow_dirs, TRUE);
+
+	if (reg_pat != NULL)
+	    ap->reg_prog = vim_regcomp(reg_pat, RE_MAGIC);
+	vim_free(reg_pat);
+    }
+    return match_file_pat(NULL, &ap->reg_prog, fname, sfname, tail,
+							       ap->allow_dirs);
+}
+
+/*
  * do_autocmd() for one event.
  * If *pat == NUL do for all patterns.
  * If *cmd == NUL show entries.
@@ -1435,12 +1495,16 @@ do_autocmd_event(
 		    char_u	*reg_pat;
 
 		    ap->buflocal_nr = 0;
-		    reg_pat = file_pat_to_reg_pat(pat, endpat,
-							 &ap->allow_dirs, TRUE);
+		    ap->reg_prog = NULL;
+		    ap->allow_dirs = FALSE;
+		    ap->plain = aupat_plain(pat, patlen);
+		    reg_pat = ap->plain ? NULL : file_pat_to_reg_pat(pat,
+						 endpat, &ap->allow_dirs, TRUE);
 		    if (reg_pat != NULL)
 			ap->reg_prog = vim_regcomp(reg_pat, RE_MAGIC);
 		    vim_free(reg_pat);
-		    if (reg_pat == NULL || ap->reg_prog == NULL)
+		    if (!ap->plain
+				&& (reg_pat == NULL || ap->reg_prog == NULL))
 		    {
 			vim_free(ap->pat);
 			vim_free(ap);
@@ -2709,8 +2773,7 @@ auto_next_pat(
 	{
 	    // execution-condition
 	    if (ap->buflocal_nr == 0
-		    ? (match_file_pat(NULL, &ap->reg_prog, apc->fname,
-				      apc->sfname, apc->tail, ap->allow_dirs))
+		    ? aupat_match(ap, apc->fname, apc->sfname, apc->tail)
 		    : ap->buflocal_nr == apc->arg_bufnr)
 	    {
 		string_T    *event_name;
@@ -2870,8 +2933,7 @@ has_autocmd_ext(event_T event, char_u *sfname, buf_T *buf, bool is_full)
 #endif
 	}
 	if (ap->buflocal_nr == 0
-		? match_file_pat(NULL, &ap->reg_prog,
-					  fname, sfname, tail, ap->allow_dirs)
+		? aupat_match(ap, fname, sfname, tail)
 		: buf != NULL && ap->buflocal_nr == buf->b_fnum
 	   )
 	{
