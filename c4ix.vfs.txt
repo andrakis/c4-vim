@@ -1,0 +1,14 @@
+# vim (ports/vim): /bin/vim, the normal features, and the names it goes by;
+# its runtime files, c4/disk-sources.txt's choice of them, read when first
+# used; and C4IX's own (c4/vimfiles): SpaceHi, the compilers, F5 and F6
+vim: c4ix-vim.c4r
+view: ilink(/bin/vim)
+vimdiff: ilink(/bin/vim)
+rvim: ilink(/bin/vim)
+#@app Accessories|Text Editor (vim)|vim
+#@in /etc
+vimrc: c4ix-vim-vimrc
+#@in /usr/share
+vim/:
+	runtime/: hostdir(ports/vim/runtime/)
+	vimfiles/: hostdir(ports/vim/c4/vimfiles/)

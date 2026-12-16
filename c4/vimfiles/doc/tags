@@ -1,0 +1,9 @@
+:Build	c4ix.txt	/*:Build*
+:Run	c4ix.txt	/*:Run*
+:SpaceHi	c4ix.txt	/*:SpaceHi*
+c4ix	c4ix.txt	/*c4ix*
+c4ix-netrw	c4ix.txt	/*c4ix-netrw*
+c4ix-run	c4ix.txt	/*c4ix-run*
+c4ix-vimrc	c4ix.txt	/*c4ix-vimrc*
+c4ix.txt	c4ix.txt	/*c4ix.txt*
+spacehi	c4ix.txt	/*spacehi*

@@ -1,0 +1,20 @@
+" /etc/vimrc -- vim's settings for everyone on this C4IX. Your own go in
+" ~/.vimrc, which is read after this.
+
+" What vim sets for someone without a vimrc: syntax colours, the file types'
+" plugins and indenting, the last place in a file, incsearch ...
+source $VIMRUNTIME/defaults.vim
+let skip_defaults_vim = 1
+
+" C4IX's terminals are dark, and have eight colours and the bright ones
+set background=dark
+
+" C4IX's shell has no tee: :make reads a file once the command has ended
+set shell=/bin/sh shellredir=>%s\ 2>&1 shellpipe=>%s\ 2>&1
+
+" SpaceHi (vimfiles/plugin/spacehi.vim): tabs underlined in red. F3 turns it
+" off and on; 0 here leaves it off until then
+let g:spacehi = 1
+
+" F5 builds the file, F6 builds and runs it, F8 goes to the next error
+" (vimfiles/plugin/c4run.vim; :help c4ix)

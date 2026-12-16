@@ -1,0 +1,45 @@
+*c4ix.txt*	vim on C4IX
+
+								*c4ix*
+Vim here is vim 9.2, the normal features, compiled by C4IX's C compiler.
+This page is what is C4IX's own about it. The rest of |help.txt| is vim's, the
+main pages of it: a page not on this disk is in https://vimhelp.org.
+
+Building and running					*c4ix-run* *:Build* *:Run*
+
+	<F5>, :Build		write the file and build it
+	<F6>, :Run [args]	the same, then run it if nothing was wrong
+	<F8>, <S-F8>		the next error, the one before
+
+	C		cc -O, or b4ke where there is a BUILD.B4K beside the
+			file; run as NAME.c4r
+	Lisp, Scheme	run by c4sp
+	Forth		run by c4th, with core.f (.f and .fs are Forth here)
+	shell		run by sh
+
+Errors are in the |quickfix| window, and the cursor goes to the first. |:make|
+alone works too. A type of your own: set b:c4run, and b:c4build to 1 with
+'makeprg' and 'errorformat' (|:compiler|), in ~/.vim/after/ftplugin/TYPE.vim.
+
+Tabs							*spacehi* *:SpaceHi*
+
+Tabs are underlined in red, and spaces at a line's end in blue.
+
+	<F3>, :ToggleSpaceHi	off and on
+	:SpaceHi, :NoSpaceHi
+	let g:spacehi = 0	in ~/.vimrc: off until asked for
+
+Directories						*c4ix-netrw*
+
+vim DIRECTORY, or :edit on one, lists it (|netrw|): <CR> opens, - goes up, d
+makes a directory, % a file, R renames, D deletes, i changes the listing.
+
+Settings						*c4ix-vimrc*
+
+/etc/vimrc is everyone's, and reads |defaults.vim|; ~/.vimrc is yours.
+
+Not here: the GUI, the clipboard (the Terminal's own copy and paste work),
+:terminal, UTF-8 and other 'encoding's, and the Lua, Python and other
+interpreters.
+
+ vim:tw=78:ts=8:noet:ft=help:norl:

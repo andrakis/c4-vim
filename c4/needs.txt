@@ -1,0 +1,2 @@
+# vim uses ncurses for its termcap calls (tgetent, tputs)
+ncurses
