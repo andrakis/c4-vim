@@ -1356,7 +1356,9 @@ highlight_set_guifg(
 
 # if defined(FEAT_GUI) || defined(FEAT_TERMGUICOLORS)
     // In GUI guifg colors are only used when recognized
-    i = color_name2handle(arg);
+    // Names are looked up when 24-bit colour is turned on
+    // (highlight_gui_started()): until then the list of them is not read.
+    i = USE_24BIT ? color_name2handle(arg) : INVALCOLOR;
     if (i != INVALCOLOR || STRCMP(arg, "NONE") == 0 || !USE_24BIT)
     {
 	HL_TABLE()[idx].sg_gui_fg = i;
@@ -1439,7 +1441,9 @@ highlight_set_guibg(
 
 # if defined(FEAT_GUI) || defined(FEAT_TERMGUICOLORS)
     // In GUI guibg colors are only used when recognized
-    i = color_name2handle(arg);
+    // Names are looked up when 24-bit colour is turned on
+    // (highlight_gui_started()): until then the list of them is not read.
+    i = USE_24BIT ? color_name2handle(arg) : INVALCOLOR;
     if (i != INVALCOLOR || STRCMP(arg, "NONE") == 0 || !USE_24BIT)
     {
 	HL_TABLE()[idx].sg_gui_bg = i;
@@ -1513,7 +1517,9 @@ highlight_set_guisp(int idx, char_u *arg, int init)
 
 # if defined(FEAT_GUI) || defined(FEAT_TERMGUICOLORS)
     // In GUI guisp colors are only used when recognized
-    i = color_name2handle(arg);
+    // Names are looked up when 24-bit colour is turned on
+    // (highlight_gui_started()): until then the list of them is not read.
+    i = USE_24BIT ? color_name2handle(arg) : INVALCOLOR;
     if (i != INVALCOLOR || STRCMP(arg, "NONE") == 0 || !USE_24BIT)
     {
 	HL_TABLE()[idx].sg_gui_sp = i;
