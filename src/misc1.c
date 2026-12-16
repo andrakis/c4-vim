@@ -1338,6 +1338,18 @@ init_homedir(void)
 	var = (char_u *)"C:/";
 #endif
 
+#if defined(UNIX) && defined(HAVE_GETPWUID)
+    // Without $HOME every "~/" would be expanded by a shell.
+    if (var == NULL || *var == NUL)
+    {
+	struct passwd	*pw = getpwuid(getuid());
+
+	var = pw != NULL && *pw->pw_dir != NUL
+				    && mch_isdir((char_u *)pw->pw_dir)
+			   ? (char_u *)pw->pw_dir : (char_u *)"/";
+    }
+#endif
+
     if (var != NULL)
     {
 #ifdef UNIX
