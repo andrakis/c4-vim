@@ -781,8 +781,11 @@ crypt_decode_inplace(
 crypt_free_key(char_u *key)
 {
     // Create a safe memset which cannot be optimized away by compiler
-    static void *(* volatile vim_memset_safe)(void *s, int c, size_t n) =
-	memset;
+    // (set here, not in its initializer: C4IX's loader does not put a shared
+    // library's address in a program's data)
+    static void *(* volatile vim_memset_safe)(void *s, int c, size_t n);
+
+    vim_memset_safe = memset;
     if (key != NULL)
     {
 #ifdef FEAT_SODIUM
