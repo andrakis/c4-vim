@@ -326,7 +326,13 @@ inchar_loop(
 	    elapsed_time = ELAPSED_FUNC(start_tv);
 # endif
 	    if (wtime >= 0)
+	    {
 		wait_time = wtime - elapsed_time;
+		// Time may have passed since start_tv was set, and below zero
+		// means waiting without a limit.
+		if (wait_time < 0)
+		    wait_time = 0;
+	    }
 	    else if (delay_pending)
 	    {
 		long delay_left = p_acl - acl_elapsed;
