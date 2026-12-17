@@ -122,6 +122,11 @@
 /* ":version" says who compiled it, not when: the same sources make the same bytes */
 #define BUILD_DATE "by c4lc"
 
+// fork copies all of vim, 15 MB, for each :!command; vfork nothing
+#ifndef __GNUC__
+#define USE_VFORK 1
+#endif
+
 // malloc's small blocks without the kernel (c4/c4mem.c); not in gcc's build
 #ifndef __GNUC__
 #define malloc  c4_malloc

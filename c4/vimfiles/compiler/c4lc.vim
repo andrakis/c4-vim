@@ -7,11 +7,12 @@ let current_compiler = 'c4lc'
 if filereadable(expand('%:p:h') . '/BUILD.B4K')
   CompilerSet makeprg=cd\ %:p:h:S\ &&\ b4ke
 else
-  CompilerSet makeprg=cc\ -O\ -o\ %:p:r:S.c4r\ %:p:S
+  CompilerSet makeprg=cc\ -g\ -O\ -o\ %:p:r:S.c4r\ %:p:S
 endif
 " c4sc: c4lc: FILE:LINE: what is wrong
 " c4lc: preprocessor: FILE:LINE: what is wrong
-" c4lc gen: what is wrong (in function NAME, FILE:LINE)    the function's line
+" c4lc gen: what is wrong (in function NAME, FILE:LINE)    -g: the statement's
+"                                                          line, not the function's
 " c4rlink: undefined symbol 'NAME'
 CompilerSet errorformat=
       \%.%#c4lc:\ preprocessor:\ %f:%l:\ %m,

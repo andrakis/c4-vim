@@ -2,7 +2,7 @@
 # hostvim.py VIM DIR ROWS COLS STEPS.json OUT.json [ARG...] -- gcc's vim under a pty,
 # the reference test-vim holds C4IX's to (README.md here). VIM runs in DIR with
 # TERM=c4ix, TERMINFO from the environment (c4's .ncurses/terminfo, the database
-# C4IX has), /bin/sh for its commands, as on C4IX, and DIR as HOME, on a ROWS by
+# C4IX has), /bin/sh for its commands, as on C4IX, and DIR-home as HOME, on a ROWS by
 # COLS pty. STEPS.json is a list of steps, each {"keys": TEXT} (latin-1) or
 # {"size": [ROWS, COLS]} (the pty resized, and vim sent SIGWINCH, as a terminal
 # window's resize does). Before the first, and after each, its output is read until
@@ -20,8 +20,10 @@ pid, fd = pty.fork()
 if pid == 0:
     fcntl.ioctl(0, termios.TIOCSWINSZ, size(rows, cols))
     os.chdir(d)
-    env = {k: v for k, v in os.environ.items() if k not in ('LINES', 'COLUMNS', 'ESCDELAY', 'NCURSES_NO_PADDING', 'XDG_CONFIG_HOME', 'XDG_DATA_HOME', 'VIMINIT', 'EXINIT', 'VIMRUNTIME', 'DISPLAY')}
-    env.update(TERM='c4ix', HOME=d, SHELL='/bin/sh', LC_ALL='C')
+    home = d + '-home'
+    os.makedirs(home, exist_ok=True)
+    env = {k: v for k, v in os.environ.items() if k not in ('LINES', 'COLUMNS', 'ESCDELAY', 'NCURSES_NO_PADDING', 'XDG_CONFIG_HOME', 'XDG_DATA_HOME', 'VIMINIT', 'EXINIT', 'DISPLAY')}
+    env.update(TERM='c4ix', HOME=home, SHELL='/bin/sh', LC_ALL='C')
     os.execve(vim, [os.path.basename(vim)] + args, env)
 
 out = bytearray()

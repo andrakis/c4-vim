@@ -11,7 +11,7 @@ Building and running					*c4ix-run* *:Build* *:Run*
 	<F6>, :Run [args]	the same, then run it if nothing was wrong
 	<F8>, <S-F8>		the next error, the one before
 
-	C		cc -O, or b4ke where there is a BUILD.B4K beside the
+	C		cc -g -O, or b4ke where there is a BUILD.B4K beside the
 			file; run as NAME.c4r
 	Lisp, Scheme	run by c4sp
 	Forth		run by c4th, with core.f (.f and .fs are Forth here)
@@ -37,6 +37,8 @@ makes a directory, % a file, R renames, D deletes, i changes the listing.
 Settings						*c4ix-vimrc*
 
 /etc/vimrc is everyone's, and reads |defaults.vim|; ~/.vimrc is yours.
+
+Leave 'shelltemp' on, as it is: without it a filter (:%!cmd) waits for ever.
 
 Not here: the GUI, the clipboard (the Terminal's own copy and paste work),
 :terminal, UTF-8 and other 'encoding's, and the Lua, Python and other

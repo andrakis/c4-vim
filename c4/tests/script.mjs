@@ -49,7 +49,7 @@ const F = { 5: `${ESC}[15~`, 6: `${ESC}[17~`, 8: `${ESC}[19~` };
 export const build = [
   { what: 'F5: cc finds an error, and the cursor is on its line',
     keys: `:e ${DIR}/b.c\ri#include <stdio.h>\rint main(void)\r{\rprintf("built\\n");\rreturn nosuch;\r}\r${ESC}gg${F[5]}`,
-    want: [/nosuch/, /b\.c\|5\|/, /\[Quickfix List\]/] },
+    want: [/b\.c\|5\| undefined identifier: nosuch/, /b\.c +5,2-9 /] },
   { what: 'the error gone, F5 builds it', keys: `:5s/nosuch/0/\r${F[5]}`, want: [/Built b\.c/] },
   { what: 'F6: run', keys: F[6], want: [/^built$/, /Press ENTER/] },
   { what: 'F6 on Lisp: c4sp', keys: `\r:cclose | e ${DIR}/b.lisp\ri(print (+ 40 2))\r${ESC}${F[6]}`, want: [/^42$/, /Press ENTER/] },

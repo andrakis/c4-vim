@@ -31,8 +31,9 @@ PORT_OBJS += vim-objs
 PHONY += vim-objs
 
 # ... and by gcc for the host, the reference: 32-bit, as c4 is, the same
-# config.h, ncurses's own host build.
-VI_GCC    := gcc -m32 -O1 -w -D _GNU_SOURCE -D HAVE_CONFIG_H $(VI_INC)
+# config.h, ncurses's own host build. _FORTIFY_SOURCE, which some gccs have on, stops
+# it at its structs with room past their end (vim's configure turns it down too).
+VI_GCC    := gcc -m32 -O1 -w -U_FORTIFY_SOURCE -D _GNU_SOURCE -D HAVE_CONFIG_H $(VI_INC)
 .vim/host/%.o: $(VI)/src/%.c $(VI_HDRS)
 	@mkdir -p $(dir $@)
 	$(VI_GCC) -c $< -o $@

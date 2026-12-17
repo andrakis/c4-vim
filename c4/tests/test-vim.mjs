@@ -87,7 +87,7 @@ function reference(name, rows, cols, list) {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(T, `${name}.steps.json`), JSON.stringify(list));
   execFileSync('python3', ['-I', join(HERE, 'hostvim.py'), join(C4, '.vim/host/vim'), dir, String(rows), String(cols),
-    join(T, `${name}.steps.json`), join(T, `${name}.host.json`), '-N', '-u', join(C4, 'ports/vim/c4/vimrc')], { stdio: 'inherit', timeout: 300000, env: { ...process.env, TERMINFO, VIM: join(T, 'vim') } });
+    join(T, `${name}.steps.json`), join(T, `${name}.host.json`), '-N', '-u', join(C4, 'ports/vim/c4/vimrc')], { stdio: 'inherit', timeout: 300000, env: { ...process.env, TERMINFO, VIM: join(T, 'vim'), VIMRUNTIME: join(T, 'vim/runtime') } });
   const run = JSON.parse(readFileSync(join(T, `${name}.host.json`), 'utf8'));
   // a screen at each mark: the terminal's size from the size steps before it
   const screens = [], styles = [];
@@ -107,12 +107,14 @@ function reference(name, rows, cols, list) {
     styles.push(cells(term));
   });
   let file = null;
-  try { file = readFileSync(join(dir, FILE)); } catch {}
+  try { file = readFileSync(FILE); } catch {}
   return { start, screens, styles, file, run };
 }
 const show = (rows, title) => `${title}:\n` + rows.map((l, i) => `${String(i).padStart(2)}|${l}`).join('\n');
-// an undo says how long ago the change was
-const steady = l => l.replace(/\d+ seconds? ago|\d\d:\d\d:\d\d/, '(time)');
+// what the time of day chooses: an undo says how long ago the change was, and
+// the first screen asks for one of two things by the second
+const steady = l => l.replace(/(\d+ seconds? ago|\d\d:\d\d:\d\d) */, '(time) ')
+  .replace(/^~ +(Sponsor Vim development!|Help poor children in Uganda!)$/, '(appeal)').replace(/^~ +type  :help (sponsor|Kuwasha)<Enter> .*$/, '(its help)');
 const sameRows = (a, b) => a && b && a.length === b.length && a.every((l, i) => steady(l) === steady(b[i]));
 const diff = (w, g) => {
   if (!g) return 'no screen';

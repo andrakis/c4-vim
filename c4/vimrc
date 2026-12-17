@@ -6,6 +6,11 @@
 source $VIMRUNTIME/defaults.vim
 let skip_defaults_vim = 1
 
+" The older of vim's two regexp engines colours C a quarter faster here; and
+" a slow machine (the Raspberry Pi) has longer than 2 seconds to colour a
+" screen before vim gives its colours up
+set regexpengine=1 redrawtime=20000
+
 " C4IX's terminals are dark, and have eight colours and the bright ones
 set background=dark
 
