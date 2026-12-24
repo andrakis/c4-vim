@@ -15,7 +15,7 @@
 #else
 #define VIM_SIZEOF_INT 4
 #define VIM_SIZEOF_LONG 4
-#define SIZEOF_OFF_T 4
+#define SIZEOF_OFF_T 8          /* off_t is a long long at 32 bits (plan-2gb A4) */
 #define SIZEOF_TIME_T 4
 #endif
 
