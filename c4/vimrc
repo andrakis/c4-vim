@@ -6,6 +6,11 @@
 source $VIMRUNTIME/defaults.vim
 let skip_defaults_vim = 1
 
+" Esc leaves Insert mode at once: a key code's bytes come together (from the
+" console, and over ssh in one packet), so 20 ms is long enough to tell Esc
+" from the start of one, where defaults.vim waits 100
+set ttimeoutlen=20
+
 " The older of vim's two regexp engines colours C a quarter faster here; and
 " a slow machine (the Raspberry Pi) has longer than 2 seconds to colour a
 " screen before vim gives its colours up
