@@ -664,13 +664,13 @@ vim_strchr(char_u *string, int c)
 	}
 	return NULL;
     }
-    while ((b = *p) != NUL)
-    {
-	if (b == c)
-	    return p;
-	++p;
-    }
-    return NULL;
+    // C4IX: libc's strchr, which is the host's own loop where the machine
+    // has the c4str accelerators (c4's docs/accel.md 7): this loop was a
+    // tenth of a netrw directory's instructions. As vim_strbyte below: no
+    // match for 0 or past 255, and none of the NUL at the end.
+    if (c <= 0 || c > 255)
+	return NULL;
+    return (char_u *)strchr((char *)p, c);
 }
 
 /*
