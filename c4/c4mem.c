@@ -34,7 +34,7 @@ char *c4_malloc(int n) {
     p = (int **)chunk;
     chunk = chunk + k * STEP;
     left = left - k * STEP;
-    *(int *)p = -1 - k;
+    *(long *)p = -1 - k;
     return (char *)(p + 1);
 }
 
@@ -43,7 +43,7 @@ void c4_free(char *q) {
     int k;
     if (!q) return;
     p = (int **)q - 1;
-    k = *(int *)p;
+    k = *(long *)p;
     if (k >= 0) { free(q); return; }
     k = -1 - k;
     p[1] = (int *)lists[k];
@@ -60,7 +60,7 @@ char *c4_realloc(char *q, int n) {
     char *p;
     int k, old;
     if (!q) return c4_malloc(n);
-    k = *(int *)((int **)q - 1);
+    k = *(long *)((int **)q - 1);
     if (k >= 0) return realloc(q, n);
     if (n == 0) { c4_free(q); return 0; }
     old = (-1 - k) * STEP - WORD;

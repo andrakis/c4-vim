@@ -6,8 +6,14 @@
 /* nano's reason (c4's libc.h): size_t unsigned, as C has it */
 #define __C4IX_UNSIGNED_SIZE_T 1
 
-/* an int and a long are C4IX's word */
-#if defined(__c4_word__) && __c4_word__ == 8
+/* an int and a long are C4IX's word; under c4lc -mlp64 (plan-lp64) an int
+ * is 4 bytes and a long the word, as gcc -m64's */
+#if defined(__c4_lp64__)
+#define VIM_SIZEOF_INT 4
+#define VIM_SIZEOF_LONG 8
+#define SIZEOF_OFF_T 8
+#define SIZEOF_TIME_T 8
+#elif defined(__c4_word__) && __c4_word__ == 8
 #define VIM_SIZEOF_INT 8
 #define VIM_SIZEOF_LONG 8
 #define SIZEOF_OFF_T 8

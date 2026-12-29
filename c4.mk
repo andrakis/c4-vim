@@ -46,7 +46,8 @@ vim-host: .vim/host/vim
 PHONY += vim-host
 
 # c4pc's 64-bit disk (src/c4pc/disk64.sh) compiles the units again
-.c4pc/disk64.tar: $(VI_UNITS:%=$(VI)/src/%.c) $(VI)/c4/pathdef.c $(VI)/c4/include/auto/config.h $(VI)/c4/vimrc
+.c4pc/disk64.tar: $(VI_UNITS:%=$(VI)/src/%.c) $(VI)/c4/pathdef.c $(VI)/c4/include/auto/config.h $(VI)/c4/vimrc \
+                  $(VI)/c4/c4mem.c $(VI)/c4-images.sh
 
 # test-vim: c4/tests/test-vim.mjs (c4/tests/README.md)
 test-vim: vim-host ncurses-terminfo c4bb-images c4pc-host
