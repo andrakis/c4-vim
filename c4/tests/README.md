@@ -27,7 +27,10 @@ step its screen's text must be that one (the time in an undo's message aside):
 - **c4pc**: the c4pc console. C4IX on c4pc-host, `-i` for the keys, with
   `--vt-live` writing its `vterm.h` screen as it changes.
 - **c4pc64**, only when named: the same on c4pc-host64w, the 64-bit disk's vim
-  (c4's `make c4pc-host64w .c4pc/disk64.tar` first).
+  (c4's `make c4pc-host64w .c4pc/disk64.tar` first). With c4's `PORTS_LP64=1`
+  that vim is LP64 (c4lc `-mlp64`, a 4-byte `int`: `auto/config.h`'s sizes
+  under `__c4_lp64__`), linked with `/lib/lp64/libncurses.c4s` and
+  `/lib/lp64/libc.c4s` (plan-lp64 L8a).
 
 In each, `:qa!` must leave the shell's screen as it was (vim runs on the alternate
 screen), and `crc32 vv.c` must give the CRC and size of the file gcc's vim wrote.
